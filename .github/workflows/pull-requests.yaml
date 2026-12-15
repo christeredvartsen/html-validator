@@ -13,8 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
-      - run: composer require ramsey/conventional-commits
-      - run: scripts/conventional-commit-msg.php "${{ github.event.pull_request.title }}"
+        with:
+          php-version: "8.3"
+      - run: composer install
+      - run: scripts/conventional-commit-msg.php "$PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
   tests-and-qa:
     name: composer run ${{ matrix.composer-script }} / PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
