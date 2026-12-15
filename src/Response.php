@@ -167,7 +167,7 @@ class Response implements Stringable
 
             try {
                 $msg = new Message($message);
-            } catch (InvalidArgumentException $e) {
+            } catch (InvalidArgumentException) {
                 continue;
             }
 

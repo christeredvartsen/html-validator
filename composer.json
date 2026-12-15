@@ -42,6 +42,7 @@
     "phpstan/phpstan-phpunit": "^2.0",
     "phpunit/phpunit": "^12.5",
     "ramsey/conventional-commits": "^1.7",
+    "rector/rector": "^2.9",
     "symfony/var-dumper": "^7.4"
   },
   "autoload": {
@@ -56,15 +57,23 @@
   },
   "scripts": {
     "ci": [
+      "@rector",
       "@cs",
       "@sa",
-      "@test"
+      "@test",
+      "@security:audit"
     ],
+    "security:audit": "@composer audit --locked",
     "cs": "vendor/bin/php-cs-fixer check --diff",
     "cs:fix": "vendor/bin/php-cs-fixer fix --diff",
     "sa": "vendor/bin/phpstan analyse",
     "test": "vendor/bin/phpunit",
-    "test:coverage": "@test --coverage-html build/coverage"
+    "test:coverage": "@test --coverage-html build/coverage",
+    "rector": "vendor/bin/rector process --dry-run --config .rector.dist.php",
+    "rector:fix": [
+      "vendor/bin/rector process --config .rector.dist.php",
+      "@cs:fix"
+    ]
   },
   "config": {
     "sort-packages": true,

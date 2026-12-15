@@ -3,7 +3,7 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 concurrency:
-  group: ${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -13,10 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
-      - run: composer require ramsey/conventional-commits
-      - run: scripts/conventional-commit-msg.php "${{ github.event.pull_request.title }}"
-  tests-and-qa:
-    name: composer run ${{ matrix.composer-script }} / PHP ${{ matrix.php }}
+        with:
+          php-version: "8.3"
+      - run: composer install
+      - run: scripts/conventional-commit-msg.php "$PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+  tests:
+    name: composer run test / PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,35 +29,47 @@ jobs:
           - "8.3"
           - "8.4"
           - "8.5"
-        composer-script:
-          - cs
-          - sa
-          - test
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
       - id: composer-cache-dir
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
       - id: composer-cache
         uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache-dir.outputs.dir }}
           key: ${{ runner.os }}-php-${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
+      - run: composer install
+      - run: docker compose up --detach --wait
+      - run: composer run test -- --fail-on-skipped
+  code-quality:
+    name: Code quality / PHP 8.3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
       - run: composer validate --strict
       - run: composer install
-      - if: matrix.composer-script == 'test'
-        run: docker compose up --detach --wait
-      - run: composer run ${{ matrix.composer-script }}
+      - run: composer run rector
+      - run: composer run cs
+      - run: composer run sa
+      - run: composer run security:audit
   branch-protection:
     needs:
       - validate-pr-title
-      - tests-and-qa
+      - tests
+      - code-quality
     if: ${{ always() }}
     runs-on: ubuntu-latest
     name: Branch protection
     steps:
-      - if: ${{ needs.validate-pr-title.result != 'success' || needs.tests-and-qa.result != 'success'}}
+      - if: >-
+          ${{ needs.validate-pr-title.result != 'success'
+          || needs.tests.result != 'success'
+          || needs.code-quality.result != 'success' }}
         run: exit 1
       - run: echo "All checks passed."

@@ -18,15 +18,15 @@ use const PHP_EOL;
 
 class Message implements Stringable
 {
-    private string $type;
-    private int $firstLine;
-    private int $lastLine;
-    private int $firstColumn;
-    private int $lastColumn;
-    private int $hiliteStart;
-    private int $hiliteLength;
-    private string $text;
-    private string $extract;
+    private readonly string $type;
+    private readonly int $firstLine;
+    private readonly int $lastLine;
+    private readonly int $firstColumn;
+    private readonly int $lastColumn;
+    private readonly int $hiliteStart;
+    private readonly int $hiliteLength;
+    private readonly string $text;
+    private readonly string $extract;
 
     /**
      * @var ?callable(string,int,int):string
@@ -258,7 +258,7 @@ class Message implements Stringable
     {
         $startOffset = $this->getUtf8ByteOffset($str, $start);
         $endOffset = $this->getUtf8ByteOffset($str, $start + $length);
-        $parts = array_map('htmlentities', [
+        $parts = array_map(htmlentities(...), [
             substr($str, 0, $startOffset),
             substr($str, $startOffset, $endOffset - $startOffset),
             substr($str, $endOffset),
