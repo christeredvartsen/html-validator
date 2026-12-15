@@ -56,6 +56,7 @@ jobs:
       - run: composer install
       - run: composer run cs
       - run: composer run sa
+      - run: composer run security:audit
   branch-protection:
     needs:
       - validate-pr-title
