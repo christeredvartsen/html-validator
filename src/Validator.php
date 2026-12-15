@@ -14,7 +14,7 @@ class Validator
     private ClientInterface $httpClient;
     private Parser $parser;
     private Charset $charset = Charset::UTF8;
-    private NodeWrapper $nodeWrapper;
+    private readonly NodeWrapper $nodeWrapper;
 
     public function __construct(string $validatorUrl = self::DEFAULT_VALIDATOR_URL, Parser $parser = Parser::HTML5)
     {

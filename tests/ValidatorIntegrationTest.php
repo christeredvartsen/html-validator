@@ -12,8 +12,8 @@ use function sprintf;
 #[Group('integration')]
 class ValidatorIntegrationTest extends TestCase
 {
-    private const VALIDATOR_URL = 'http://localhost:8888';
-    private const FIXTURE_SERVER_URL = 'http://fixtures';
+    private const string VALIDATOR_URL = 'http://localhost:8888';
+    private const string FIXTURE_SERVER_URL = 'http://fixtures';
 
     protected function setUp(): void
     {
