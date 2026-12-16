@@ -36,6 +36,7 @@
     "ext-dom": "*",
     "friendsofphp/php-cs-fixer": "^3.95",
     "imbo/imbo-coding-standard": "^3.0",
+    "imbo/releaser": "^1.1",
     "phpstan/extension-installer": "^1.4",
     "phpstan/phpstan": "^2.2",
     "phpstan/phpstan-deprecation-rules": "^2.0",
@@ -73,7 +74,12 @@
     "rector:fix": [
       "vendor/bin/rector process --config .rector.dist.php",
       "@cs:fix"
-    ]
+    ],
+    "release": [
+      "Composer\\Config::disableProcessTimeout",
+      "vendor/bin/imbo-releaser release:create"
+    ],
+    "release:dry-run": "@release --dry-run"
   },
   "config": {
     "sort-packages": true,

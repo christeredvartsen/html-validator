@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use ImboReleaser\Config;
+use ImboReleaser\TagPrefix;
 
 return new class extends Config {
     public function gitHubRepository(): ?string
@@ -13,8 +14,8 @@ return new class extends Config {
         return 'main';
     }
 
-    protected function initialVersionString(): string
+    public function tagPrefix(): TagPrefix
     {
-        return 'v3.0.0';
+        return TagPrefix::V;
     }
 };
